@@ -241,12 +241,6 @@ fn conn_of(l: Live) -> WsConn
         streaming_out: l.streaming_out, mask_seed: l.mask_seed, mask_count: l.mask_count,
         failed: l.failed }
 
-fn smaller(a: Int, b: Int) -> Int
-    if a < b
-        a
-    else
-        b
-
 fn is_open_state(s: WsConnState) -> Bool
     match s
         WsOpen => true
@@ -965,13 +959,13 @@ pub fn wait_ms(c: WsConn, now_ms: Int) -> Int []
     match c.state
         WsClosingLocal =>
             if c.opts.close_timeout_ms > 0
-                best = smaller(best, remaining(c.close_sent_ms + c.opts.close_timeout_ms, now_ms))
+                best = math.min(best, remaining(c.close_sent_ms + c.opts.close_timeout_ms, now_ms))
         WsOpen         =>
             if c.ping_pending
                 if c.opts.pong_timeout_ms > 0
-                    best = smaller(best, remaining(c.last_ping_sent_ms + c.opts.pong_timeout_ms, now_ms))
+                    best = math.min(best, remaining(c.last_ping_sent_ms + c.opts.pong_timeout_ms, now_ms))
             else if c.opts.ping_interval_ms > 0
-                best = smaller(best, remaining(c.last_received_ms + c.opts.ping_interval_ms, now_ms))
+                best = math.min(best, remaining(c.last_received_ms + c.opts.ping_interval_ms, now_ms))
         _              => ()
     best
 

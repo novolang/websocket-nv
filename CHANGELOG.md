@@ -5,6 +5,12 @@ All notable changes to websocket-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.2 — 2026-11-29
+
+### Changed
+
+- `wsconn` and `wsdeflate` call `math.min` in place of their private `smaller`. No signature and no answer changed. The `novo` floor is `>= 0.26.3`.
+
 ## 0.1.1 — 2026-11-03
 
 This release requires novo 0.23.0 or later.

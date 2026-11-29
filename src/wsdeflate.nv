@@ -160,12 +160,6 @@ fn framed(chunk: Bytes, last: Bool) -> Bytes
     else
         bytes.clone(chunk)
 
-fn smaller(a: Int, b: Int) -> Int
-    if a < b
-        a
-    else
-        b
-
 // The bytes DEFLATE writes for an empty stored block, which a sync
 // flush ends with and RFC 7692 section 7.2.1 removes.
 fn tail_bytes() -> Bytes
@@ -247,10 +241,10 @@ pub fn accept_offer(offered: Str, limits: WsDeflateParams) -> WsDeflateState []
         if e.named and e.valid
             var server_bits = WS_DEFLATE_MAX_WINDOW_BITS
             if e.has_server_bits
-                server_bits = smaller(e.server_bits, limits.server_max_window_bits)
+                server_bits = math.min(e.server_bits, limits.server_max_window_bits)
             var client_bits = WS_DEFLATE_MAX_WINDOW_BITS
             if e.has_client_bits
-                client_bits = smaller(e.client_bits, limits.client_max_window_bits)
+                client_bits = math.min(e.client_bits, limits.client_max_window_bits)
             return WsDeflateOn(WsDeflateParams {
                 server_no_context_takeover: e.server_no_context_takeover
                                             or limits.server_no_context_takeover,
@@ -411,7 +405,7 @@ pub fn compress(payload: Bytes, p: WsDeflateParams, is_client: Bool) -> Result<B
         let size = 1 << window
         var at = 0
         while at < n
-            let hi = smaller(at + size, n)
+            let hi = math.min(at + size, n)
             list.push(out, compress_piece(bytes.slice(payload, at, hi)))
             at = hi
     let whole = bytes.concat(out)
